@@ -91,7 +91,7 @@ jobs:
                       </intent-filter>
                   </activity>
                   <service
-                      android.                00 :name=".RadioService"
+                     android:name=".RadioService"                 
                       android:enabled="true"
                       android:exported="false"
                       android:foregroundServiceType="mediaPlayback" />
