@@ -13,33 +13,19 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      
+
       - name: Generate and Build APK
         run: |
-          mkdir -p app/src/main/java/com/bunker36/radio app/src/main/res/drawable app/src/main/res/values app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/java/com/bunker36/radio app/src/main/res/drawable app/src/main/res/values app/src/main/res/mipmap-xxxhdpi
           ICON_FILE=$(ls *.png *.jpg *.jpeg *.webp 2>/dev/null | head -n 1)
-          cp "$ICON_FILE" app/src/main/res/drawable/icon_raw.png
-
-          cat << 'EOF' > app/src/main/res/drawable/icon_fg.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <inset xmlns:android="http://android.com"
-              android:drawable="@drawable/icon_raw"
-              android:inset="16%" />
-          EOF
-
-          cat << 'EOF' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://android.com">
-              <background android:drawable="@color/ic_bg"/>
-              <foreground android:drawable="@drawable/icon_fg"/>
-          </adaptive-icon>
-          EOF
-          cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          python3 -m pip install -q Pillow
+          python3 -c "from PIL import Image; img = Image.open('$ICON_FILE').convert('RGBA').resize((512, 512)); img.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', 'PNG'); img.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png', 'PNG')"
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "Bunker36"
           include ':app'
           EOF
+
           cat << 'EOF' > build.gradle
           buildscript {
               repositories { google(); mavenCentral() }
@@ -47,6 +33,7 @@ jobs:
           }
           allprojects { repositories { google(); mavenCentral() } }
           EOF
+
           cat << 'EOF' > app/build.gradle
           apply plugin: 'com.android.application'
           android {
@@ -66,6 +53,7 @@ jobs:
               }
           }
           EOF
+
           cat << 'EOF' > app/src/main/res/values/styles.xml
           <resources>
               <color name="ic_bg">#000000</color>
@@ -76,7 +64,8 @@ jobs:
               </style>
           </resources>
           EOF
-                    cat << 'EOF' > app/src/main/AndroidManifest.xml
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
@@ -139,7 +128,7 @@ jobs:
               public int onStartCommand(Intent intent, int flags, int startId) {
                   PendingIntent pi = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
                   Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ? new Notification.Builder(this, CHANNEL_ID) : new Notification.Builder(this);
-                  Notification n = b.setContentTitle("БУНКЕР 36").setContentText("Эфир 24/7 активен").setSmallIcon(android.R.drawable.ic_media_play).setContentIntent(pi).setOngoing(true).build();
+                  Notification n = b.setContentTitle("БУНКЕР 36").setContentText("Эфир 24/7 активен").setSmallIcon(android.R.drawable.ic_media_play).setContentIntent(pi).build();
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
                   else startForeground(1, n);
                   return START_STICKY;
@@ -155,8 +144,7 @@ jobs:
               public IBinder onBind(Intent intent) { return null; }
           }
           EOF
-
-          cat << 'EOF' > app/src/main/java/com/bunker36/radio/MainActivity.java
+                    cat << 'EOF' > app/src/main/java/com/bunker36/radio/MainActivity.java
           package com.bunker36.radio;
           import android.Manifest;
           import android.app.Activity;
@@ -209,7 +197,7 @@ jobs:
                       }
                   });
                   setContentView(webView);
-                  webView.loadUrl("https://agudinoleg795-code.github.io/bunker36fm/");
+                 webView.loadUrl("https://agudinoleg795-code.github.io/bunker36fm/");
               }
 
               @Override
@@ -225,11 +213,10 @@ jobs:
               }
           }
           EOF
-                    echo "PG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5JTlRFUk5FVCIvPjx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uV0FLRV9MT0NLIi8+PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5GT1JFR1JPVU5EX1NFUlZJQ0UiLz48dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLkZPUkVHUk9VTkRfU0VSVklDRV9NRURJQV9QTEFZQkxBQ0siLz48dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLlBPU1RfTk9USUZJQ0FUSU9OUyIvPjx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uUkVRVUVTVF9JR05PUkVfQkFUVEVSWV9PUFRJTUlaQVRJT05TIi8+PGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFiZWw9ItCR0KPQndCa0JXQoCAzNiIgYW5kcm9pZDppY29uPSJAbWlwbWFwL2ljX2xhdW5jaGVyIiBhbmRyb2lkOnJvdW5kSWNvbj0iQG1pcG1hcC9pY19sYXVuY2hlcl9yb3VuZCIgYW5kcm9pZDp0aGVtZT0iQHN0eWxlL0FwcFRoZW1lIiBhbmRyb2lkOnVzZXNDbGVhcnRleHRUcmFmZmljPSJ0cnVlIj48YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSIuTWFpbkFjdGl2aXR5IiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIiBhbmRyb2lkOmxhdW5jaE1vZGU9InNpbmdsZVRhc2siIGFuZHJvaWQ6c2NyZWVuT3JpZW50YXRpb249InBvcnRyYWl0Ij48aW50ZW50LWZpbHRlcj48YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iLz48Y2F0ZWdvcnkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIvPjwvaW50ZW50LWZpbHRlcj48L2FjdGl2aXR5PjxzZXJ2aWNlIGFuZHJvaWQ6bmFtZT0iLlJhZGlvU2VydmljZSIgYW5kcm9pZDplbmFibGVkPSJ0cnVlIiBhbmRyb2lkOmV4cG9ydGVkPSJmYWxzZSIgYW5kcm9pZDpmb3JlZ3JvdW5kU2VydmljZVR5cGU9Im1lZGlhUGxheWJhY2siLz48L2FwcGxpY2F0aW9uPjwvbWFuaWZlc3Q+" | base64 -d > app/src/main/AndroidManifest.xml
-                    
-                              
+
           gradle wrapper --gradle-version 8.5
           ./gradlew assembleDebug
+
       - uses: actions/upload-artifact@v4
         with:
           name: Bunker36-Clean-APK
