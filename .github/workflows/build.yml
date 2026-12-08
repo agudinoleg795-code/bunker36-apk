@@ -16,10 +16,13 @@ jobs:
 
       - name: Generate and Build APK
         run: |
-          mkdir -p app/src/main/java/com/bunker36/radio app/src/main/res/drawable app/src/main/res/values app/src/main/res/mipmap-xxxhdpi
+          mkdir -p app/src/main/java/com/bunker36/radio app/src/main/res/drawable app/src/main/res/values app/src/main/res/mipmap-xxxhdpi app/src/main/res/mipmap-anydpi-v26
           ICON_FILE=$(ls *.png *.jpg *.jpeg *.webp 2>/dev/null | head -n 1)
           python3 -m pip install -q Pillow
-          python3 -c "from PIL import Image; img = Image.open('$ICON_FILE').convert('RGBA').resize((512, 512)); img.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', 'PNG'); img.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png', 'PNG')"
+          python3 -c "from PIL import Image; img = Image.open('$ICON_FILE').convert('RGBA').resize((512, 512)); img.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', 'PNG'); img.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png', 'PNG'); bg = Image.new('RGBA', (512, 512), (0, 0, 0, 255)); bg.paste(img.resize((360, 360)), (76, 76), img.resize((360, 360))); bg.save('app/src/main/res/drawable/ic_fg.png', 'PNG')"
+          printf '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_bg"/><foreground android:drawable="@drawable/ic_fg"/></adaptive-icon>\n' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "Bunker36"
