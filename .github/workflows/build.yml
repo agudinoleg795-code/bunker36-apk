@@ -51,8 +51,9 @@ jobs:
           npx cap add android
           npx cap sync android
                     ICON_FILE=$(ls ../*.png ../*.jpg ../*.jpeg ../*.webp 2>/dev/null | head -n 1)
-                    if [ -n "$ICON_FILE" ]; then
+                              if [ -n "$ICON_FILE" ]; then
             python3 -m pip install -q Pillow
+            rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
             python3 -c "import os; from PIL import Image; img = Image.open('$ICON_FILE').convert('RGBA').resize((512, 512)); os.makedirs('android/app/src/main/res/drawable-v24', exist_ok=True); [img.save(f'android/app/src/main/res/mipmap-{d}/ic_launcher{s}.png', 'PNG') for d in ['xxxhdpi','xxhdpi','xhdpi','hdpi','mdpi'] for s in ['','_round']]; bg = Image.new('RGBA', (512, 512), (0, 0, 0, 255)); bg.paste(img.resize((440, 440)), (36, 36), img.resize((440, 440))); bg.save('android/app/src/main/res/drawable-v24/ic_launcher_foreground.png', 'PNG'); bg.save('android/app/src/main/res/drawable/ic_launcher_foreground.png', 'PNG')"
             printf '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#000000</color></resources>\n' > android/app/src/main/res/values/ic_launcher_background.xml
           fi
