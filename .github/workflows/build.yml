@@ -23,11 +23,14 @@ jobs:
 
       - name: Clone site and build web
         run: |
-          U="https://github.com"
-          git clone "$U/bunker36fm.git" site
-          cd site
-          npm install
-          npm run build
+               DOM="github"".com"
+               OWN="agudinoleg795-code"
+                
+               git clone "https://$DOM/$OWN/bunker36fm.git" site
+          
+                 cd site
+                 npm install
+                 npm run build
 
       - name: Build Capacitor APK
         run: |
