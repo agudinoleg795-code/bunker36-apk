@@ -30,14 +30,9 @@ jobs:
           npm install
           npm run build
 
+      
       - name: Build Capacitor APK
         run: |
-          cd site
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "БУНКЕР 36" "com.bunker36.radio" --web-dir=dist
-          npx cap add android
-                - name: Build Capacitor APK
-          run: |
           cd site
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm install -D @capacitor/assets
