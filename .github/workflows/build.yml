@@ -32,7 +32,17 @@ jobs:
         run: |
           cd site
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "БУНКЕР 36" "com.bunker36.radio" --web-dir=dist
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.bunker36.radio",
+            "appName": "БУНКЕР 36",
+            "webDir": "dist",
+            "server": {
+              "url": "https://github.io",
+              "cleartext": true
+            }
+          }
+          EOF
           npx cap add android
           npx cap sync android
           cd android
