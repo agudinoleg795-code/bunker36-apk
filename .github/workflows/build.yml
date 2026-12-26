@@ -23,7 +23,8 @@ jobs:
 
       - name: Clone site and build web
         run: |
-          git clone https://github.com site
+          U="https://github.com"
+          git clone "$U/bunker36fm.git" site
           cd site
           npm install
           npm run build
@@ -32,13 +33,14 @@ jobs:
         run: |
           cd site
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          cat << 'EOF' > capacitor.config.json
+          H="agudinoleg795-code.github.io"
+          cat << EOF > capacitor.config.json
           {
             "appId": "com.bunker36.radio",
             "appName": "БУНКЕР 36",
             "webDir": "dist",
             "server": {
-              "url": "https://github.io",
+              "url": "https://$H/bunker36fm/",
               "cleartext": true
             }
           }
@@ -49,6 +51,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
           cp app/build/outputs/apk/debug/app-debug.apk ../../Bunker36.apk
+
 
       - uses: actions/upload-artifact@v4
         with:
