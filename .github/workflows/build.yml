@@ -55,6 +55,8 @@ jobs:
             python3 -m pip install -q Pillow
             python3 -c "from PIL import Image; img = Image.open('$ICON_FILE').convert('RGBA').resize((512, 512)); img.save('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png', 'PNG'); img.save('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png', 'PNG'); img.save('android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png', 'PNG'); img.save('android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png', 'PNG'); img.save('android/app/src/main/res/mipmap-xhdpi/ic_launcher.png', 'PNG'); img.save('android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png', 'PNG'); img.save('android/app/src/main/res/mipmap-hdpi/ic_launcher.png', 'PNG'); img.save('android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png', 'PNG'); img.save('android/app/src/main/res/mipmap-mdpi/ic_launcher.png', 'PNG'); img.save('android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png', 'PNG'); bg = Image.new('RGBA', (512, 512), (0, 0, 0, 255)); bg.paste(img.resize((360, 360)), (76, 76), img.resize((360, 360))); bg.save('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_foreground.png', 'PNG')"
             printf '<?xml version="1.0" encoding="utf-8"?><resources><color name="ic_launcher_background">#000000</color></resources>\n' > android/app/src/main/res/values/ic_launcher_background.xml
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          
           fi
 
           cd android
